@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Asset inventory master data details list</title>
+  <style>
+    body { font-family: Arial, sans-serif; padding: 10px; }
+    h1 { font-size: 20px; margin-bottom: 10px; }
+    .controls { margin-bottom: 10px; display:flex; gap:8px; flex-wrap:wrap; }
+    button { padding:6px 12px; font-size:12px; cursor:pointer; }
+    table { border-collapse: collapse; width: 100%; font-size: 11px; }
+    th, td { border: 1px solid #ccc; padding: 4px 6px; white-space: nowrap; }
+    th { background:#ffeb7a; position:sticky; top:0; }
+    .sample { background:#e8ffe8; }
+    input[type="text"] { padding:4px 6px; font-size:12px; }
+  </style>
+</head>
+<body>
+  <h1>Asset inventory master data details list</h1>
+
+  <div class="controls">
+    <button onclick="addRow()">Add empty row</button>
+    <button onclick="copyAll()">Copy all (tab format)</button>
+    <button onclick="exportCSV()">Export CSV (Excel)</button>
+    <input type="text" id="search" placeholder="Search..." oninput="filterTable()">
+  </div>
+
+  <table id="assetTable">
+    <thead>
+      <tr>
+        <th>S.no</th>
+        <th>User Name</th>
+        <th>Computer Name</th>
+        <th>Tag no</th>
+        <th>Asset Allotment Date</th>
+        <th>User Designation</th>
+        <th>User Department</th>
+        <th>Laptop & Desktop Name</th>
+        <th>Charger</th>
+        <th>Processer</th>
+        <th>Service Tag</th>
+        <th>Ram</th>
+        <th>SSD/HDD</th>
+        <th>Windows OS</th>
+        <th>Antivirus Details</th>
+        <th>Expiry Date</th>
+        <th>Machine Repaired or not</th>
+        <th>What Changes has been made in machine</th>
+        <th>Date of Repair done</th>
+        <th>Transfer of Machine (Whom transfered)</th>
+        <th>Date of Transfer</th>
+        <th>Wired Headphone</th>
+        <th>Vendor</th>
+      </tr>
+    </thead>
+    <tbody id="body">
+      <!-- Example row: exactly your data -->
+      <tr class="sample">
+        <td contenteditable="true">1</td>
+        <td contenteditable="true">Arpit Tiwari</td>
+        <td contenteditable="true">DESKTOP-11KK3NF</td>
+        <td contenteditable="true">Yewale Amrutullya .PVT LAP0013</td>
+        <td contenteditable="true"></td>
+        <td contenteditable="true">Sr.Account Executive</td>
+        <td contenteditable="true">Account &amp; Finance</td>
+        <td contenteditable="true">Laptop New/Latitude 3420</td>
+        <td contenteditable="true">Yes</td>
+        <td contenteditable="true">i3</td>
+        <td contenteditable="true">3F7CJX3</td>
+        <td contenteditable="true">8</td>
+        <td contenteditable="true">NVMe/512</td>
+        <td contenteditable="true">10 Pro</td>
+        <td contenteditable="true">Yes</td>
+        <td contenteditable="true"></td>
+        <td contenteditable="true">No</td>
+        <td contenteditable="true">No</td>
+        <td contenteditable="true">No</td>
+        <td contenteditable="true"></td>
+        <td contenteditable="true"></td>
+        <td contenteditable="true"></td>
+        <td contenteditable="true"></td>
+      </tr>
+    </tbody>
+  </table>
+
+<script>
+function addRow() {
+  const body = document.getElementById('body');
+  const cols = body.rows[0].cells.length;
+  const tr = document.createElement('tr');
+  for (let i = 0; i < cols; i++) {
+    const td = document.createElement('td');
+    td.contentEditable = 'true';
+    if (i === 0) td.textContent = body.rows.length + 1;
+    tr.appendChild(td);
+  }
+  body.appendChild(tr);
+}
+
+function copyAll() {
+  const rows = Array.from(document.querySelectorAll('#assetTable tbody tr'));
+  const text = rows
+    .map(r => Array.from(r.cells).map(c => c.innerText).join('\t'))
+    .join('\n');
+  navigator.clipboard.writeText(text).then(() => {
+    alert('Copied (tab format). Excel mein direct paste kar sakte ho.');
+  });
+}
+
+function exportCSV() {
+  const table = document.getElementById('assetTable');
+  const rows = Array.from(table.rows);
+  const csv = rows
+    .map(r => Array.from(r.cells)
+      .map(c => '"' + c.innerText.replace(/"/g,'""') + '"')
+      .join(','))
+    .join('\n');
+  const blob = new Blob([csv], {type:'text/csv'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'asset_inventory.csv';
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function filterTable() {
+  const q = document.getElementById('search').value.toLowerCase();
+  const rows = document.querySelectorAll('#assetTable tbody tr');
+  rows.forEach(r => {
+    const txt = r.innerText.toLowerCase();
+    r.style.display = txt.includes(q) ? '' : 'none';
+  });
+}
+</script>
+</body>
+</html>
